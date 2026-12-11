@@ -6,9 +6,9 @@ def a(url, name):
     return f'<a href="{url}">{name}</a>'
 
 CITIES = [
- dict(slug="orlando", city="Orlando", eyebrow="Orlando &amp; Central Florida · Territory open",
+ dict(slug="orlando", city="Orlando", eyebrow="Orlando, Lakeland &amp; Central Florida · Territory open",
   why_h="A city that never stops celebrating.",
-  why_p="Weddings, corporate events, resort parties and backyard birthdays: Central Florida hosts a lot of gatherings, and every one needs someone behind the bar.",
+  why_p="Weddings, corporate events, resort parties and backyard birthdays: from Orlando to Lakeland and Polk County, Central Florida hosts a lot of gatherings, and every one needs someone behind the bar.",
   f1="76.7 million", f1t="visitors to Orlando in 2025, the most of any U.S. destination",
   f2="185 events", f2t="projected at the Orange County Convention Center in fiscal 2025–26",
   src=a("https://www.visitorlando.org/about/corporate-blog/post/orlando-welcomed-767-million-visitors-in-2025/","Visit Orlando")),
@@ -66,12 +66,6 @@ CITIES = [
   f1="7.8 million", f1t="visitors to Destin–Fort Walton Beach in 2023",
   f2="$966 million", f2t="in economic impact from Pensacola Beach tourism (2024 visitor survey)",
   src=a("https://myokaloosa.com/sites/default/files/users/tdcuser/2024%20Annual%20Meeting%20Presentation.pdf","Destin–Fort Walton Beach Tourism")+" and "+a("https://www.yahoo.com/news/pensacola-beach-tourism-vital-local-193416249.html","Pensacola News Journal via Yahoo")),
- dict(slug="lakeland", city="Lakeland", eyebrow="Lakeland, Winter Haven &amp; Polk County · Territory open",
-  why_h="One of the fastest-growing markets in the country.",
-  why_p="New neighborhoods, growing families, weddings, corporate events and backyard celebrations: Polk County keeps adding people, and every new celebration needs someone behind the bar.",
-  f1="874,790", f1t="people in the Lakeland–Winter Haven metro in 2025, up 2.7% in a year",
-  f2="5.7 million+", f2t="visitors to Polk County in the past year",
-  src=a("https://www.orlandoweekly.com/news/orlando-area-news/census-data-show-population-increases-in-orlando/","U.S. Census Bureau via Orlando Weekly")+" and "+a("https://www.cfdc.org/polk-county-tourism-powers-growth-through-unforgettable-experiences/","Central Florida Development Council")),
  dict(slug="ocala", city="Ocala", eyebrow="Ocala, The Villages &amp; Marion County · Territory open",
   why_h="The Horse Capital of the World, and growing fast.",
   why_p="Equestrian events, farm weddings, community parties in The Villages and backyard celebrations: Marion County is booming, and every event needs someone behind the bar.",
