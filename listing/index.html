@@ -2,10 +2,77 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Listing</title>
-<meta http-equiv="refresh" content="0; url=https://claude.ai/artifact/EpBHukQQYJSCWa9EK6NDs9">
-<script>location.replace('https://claude.ai/artifact/EpBHukQQYJSCWa9EK6NDs9');</script>
+<title>Landing page index</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#211e1b);--ink:light-dark(#111,#eee9e3);--mute:light-dark(#5b5650,#a9a29a);--line:light-dark(#d2cdc6,#3a3530);--accent:light-dark(#c8371e,#ef6a52)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:40px 20px 64px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 8px}
+h2{font-size:22px;margin:48px 0 12px}
+a{color:var(--accent);font-weight:600}
+.lead{color:var(--mute);max-width:70ch;margin:0}
+form{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px;max-width:480px}
+input{flex:1 1 220px;font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);min-height:48px}
+button{font:inherit;font-weight:600;padding:12px 20px;border:0;border-radius:8px;background:var(--accent);color:#fff;min-height:48px;cursor:pointer}
+input:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.err{color:var(--accent);margin-top:10px;min-height:1.5em}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);margin-top:24px}
+th{text-align:left;font-weight:600;font-size:14px;color:var(--mute);padding:12px 16px;border-bottom:2px solid var(--ink)}
+td{padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.s{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.live{color:light-dark(#1d6b3a,#6fcf97)}.wait{color:var(--accent)}.plan{color:var(--mute)}
+.url{color:var(--mute);font-size:14px}
+td a{overflow-wrap:anywhere}
+@media(max-width:600px){table{font-size:13px}thead{display:none}tr{display:grid;padding-block:10px}td{border:0;padding:3px 16px}}
+</style>
 </head>
-<body><p><a href="https://claude.ai/artifact/EpBHukQQYJSCWa9EK6NDs9">Open the listing</a></p></body>
+<body>
+<main>
+<h1>Landing page index</h1>
+<div id="gate">
+<p class="lead">Enter the password to see every landing page.</p>
+<form id="f"><label for="pw" style="position:absolute;left:-9999px">Password</label><input id="pw" type="password" autocomplete="current-password" placeholder="Password" required><button type="submit">Open</button></form>
+<p class="err" id="err" role="alert"></p>
+</div>
+<div id="out" hidden>
+<p class="lead">Every Brand License landing page in one place. Links open in a new tab.</p>
+<table><thead><tr><th>Page</th><th>Address</th><th>Status</th><th>Notes</th></tr></thead><tbody id="pages"></tbody></table>
+<h2>Working files</h2>
+<table><thead><tr><th>What</th><th>Link</th><th>Notes</th></tr></thead><tbody id="files"></tbody></table>
+</div>
+</main>
+<script>
+{
+const P={salt:'SyanO6KsHh9aOgZZ/Ad/uw==',iv:'Z9iMYn350yu6ymqq',ct:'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',iter:310000};
+const d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const link=u=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace('https://',''))}</a>`;
+async function open(pw){
+ const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:d(P.salt),iterations:P.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+ const buf=await crypto.subtle.decrypt({name:'AES-GCM',iv:d(P.iv)},key,d(P.ct));
+ return JSON.parse(new TextDecoder().decode(buf));
+}
+function show(j){
+ document.getElementById('pages').innerHTML=j.pages.map(p=>`<tr><td><strong>${esc(p.name)}</strong></td><td>${p.url?link(p.url):'<span class="url">Not built yet</span>'}</td><td><span class="s ${esc(p.status)}">${esc(p.label)}</span></td><td>${esc(p.note)}</td></tr>`).join('');
+ document.getElementById('files').innerHTML=j.files.map(f=>`<tr><td><strong>${esc(f.name)}</strong></td><td>${link(f.url)}</td><td>${esc(f.note)}</td></tr>`).join('');
+ document.getElementById('gate').hidden=true;document.getElementById('out').hidden=false;
+}
+const err=document.getElementById('err');
+document.getElementById('f').addEventListener('submit',async e=>{
+ e.preventDefault();err.textContent='';
+ const pw=document.getElementById('pw').value;
+ try{const j=await open(pw);try{sessionStorage.setItem('lp',pw)}catch(_){ }show(j)}catch(_){err.textContent='That password didn’t work. Try again.'}
+});
+let saved=null;try{saved=sessionStorage.getItem('lp')}catch(_){ }
+if(saved)open(saved).then(show).catch(()=>{});
+}
+</script>
+</body>
 </html>

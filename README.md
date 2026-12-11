@@ -3,7 +3,7 @@
 Landing pages for spunkyspiritshq.com (Spunky Spirits Brand License), served by GitHub Pages.
 
 - `/` redirects to spunkyspirits.com/licensee
-- `/listing/` redirects to the private landing page index on Claude (login required)
+- `/listing/` password-protected landing page index (contents encrypted; the plain list is not in this repo)
 - `/orlando/` Orlando & Central Florida city page
 - `/assets/style.css` shared styles for every city page
 
