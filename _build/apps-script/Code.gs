@@ -61,10 +61,13 @@ function doPost(e) {
 
     var end = new Date(start.getTime() + CONFIG.CALL_MINUTES * 60000);
     var event = createBooking_(start, end, a, c);
-    var flags = flags_(a);
-    logRow_(start, a, c, flags, event.getId());
-    notify_(start, a, c, flags);
-    return json_({ ok: true, booked: true, start: start.toISOString() });
+    var flags = flags_(a), warnings = [];
+    try { logRow_(start, a, c, flags, event.getId()); } catch (err) { warnings.push('sheet: ' + err); console.error(err); }
+    try { notify_(start, a, c, flags); } catch (err) { warnings.push('email: ' + err); console.error(err); }
+    return json_({ ok: true, booked: true, start: start.toISOString(), warnings: warnings });
+  } catch (err) {
+    console.error(err);
+    return json_({ ok: false, error: 'server_error', detail: String(err) });
   } finally {
     lock.releaseLock();
   }
@@ -127,8 +130,7 @@ function createBooking_(start, end, a, c) {
     start, end,
     { description: description, location: 'Phone: ' + c.phone, guests: c.email, sendInvites: true }
   );
-  event.setGuestsCanSeeOtherGuests(false);
-  event.addPopupReminder(15);
+  try { event.setGuestsCanSeeOtherGuests(false); event.addPopupReminder(15); } catch (err) { console.error(err); }
   return event;
 }
 
@@ -224,4 +226,14 @@ function json_(obj) {
 function setup() {
   Logger.log('Sheet: ' + getSheet_().getParent().getUrl());
   Logger.log('Open slots found: ' + getOpenSlots_().length);
+}
+
+/* Run from the editor to test the sheet and email steps without booking. */
+function testNotifyAndLog() {
+  var a = { capital: '45-60', role: 'sales', exp: 'worked', venues: 'comfortable', area: 'orlando', source: 'editor test' };
+  var c = { first: 'TEST', last: 'Editor', email: CONFIG.NOTIFY_EMAIL, phone: '(813) 555-0100' };
+  var start = new Date(Date.now() + 86400000);
+  logRow_(start, a, c, flags_(a), 'test');
+  notify_(start, a, c, flags_(a));
+  Logger.log('sheet and email OK');
 }
