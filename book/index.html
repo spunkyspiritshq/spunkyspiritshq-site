@@ -58,6 +58,10 @@ label.field{display:block;font-weight:600;margin-bottom:6px}
 .days button[aria-pressed=true] small{color:#f1e6dc}
 .tz{font-size:14px;color:var(--muted);margin-top:10px}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.ac{position:relative}
+.ac-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;margin:0;padding:6px;list-style:none;background:var(--paper);border:1.5px solid var(--line);border-radius:12px;box-shadow:0 18px 40px -20px rgba(68,40,28,.45);max-height:300px;overflow-y:auto}
+.ac-list li{padding:11px 12px;border-radius:8px;cursor:pointer}
+.ac-list li[aria-selected=true],.ac-list li:hover{background:#f6e9eb;color:var(--wine)}
 .panel{display:none}.panel.show{display:block}
 .done{text-align:center;padding-top:24px}
 .done .big{font-family:"Playfair Display",Georgia,serif;font-size:26px;color:var(--wine);margin:14px 0}
@@ -133,28 +137,12 @@ label.field{display:block;font-weight:600;margin-bottom:6px}
   </fieldset>
 
   <fieldset>
-   <legend><label for="area">Which area do you want?</label></legend>
-   <select id="area" name="area">
-    <option value="">Choose an area</option>
-    <option value="orlando">Orlando &amp; Central Florida (incl. Lakeland)</option>
-    <option value="miami">Miami</option>
-    <option value="fort-lauderdale">Fort Lauderdale</option>
-    <option value="palm-beach">Palm Beach</option>
-    <option value="jacksonville">Jacksonville</option>
-    <option value="sarasota">Sarasota</option>
-    <option value="fort-myers">Fort Myers</option>
-    <option value="daytona-beach">Daytona Beach</option>
-    <option value="destin">Destin</option>
-    <option value="tallahassee">Tallahassee</option>
-    <option value="ocala">Ocala</option>
-    <option value="other">Somewhere else</option>
-    <option disabled>Tampa (taken)</option>
-    <option disabled>Western New York (taken)</option>
-   </select>
-   <div id="areaOtherWrap" class="fgroup" style="display:none;margin-top:10px">
-    <label class="field" for="areaOther">Which city or region?</label>
-    <input type="text" id="areaOther" maxlength="100">
+   <legend><label for="area">Which city or town do you want to operate in?</label></legend>
+   <div class="ac">
+    <input type="text" id="area" autocomplete="off" placeholder="Start typing a city, e.g. Orlando" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="areaList" maxlength="80">
+    <ul id="areaList" class="ac-list" role="listbox" hidden></ul>
    </div>
+   <p class="hint">Pick your city and state from the list. Tampa, FL and Buffalo, NY are already licensed.</p>
   </fieldset>
 
   <p class="err" id="err1" role="alert"></p>
@@ -244,9 +232,55 @@ label.field{display:block;font-weight:600;margin-bottom:6px}
   function ga(name, params){ if (typeof gtag === 'function') gtag('event', name, params || {}); }
   function show(id){ ['step1','notnow','step2','done'].forEach(function(p){ $(p).classList.toggle('show', p === id); }); $('p2').classList.toggle('on', id !== 'step1' && id !== 'notnow'); window.scrollTo({top:0,behavior:'smooth'}); }
 
-  var areaSel = $('area');
-  if (city && areaSel.querySelector('option[value="'+city+'"]')) areaSel.value = city;
-  areaSel.addEventListener('change', function(){ $('areaOtherWrap').style.display = areaSel.value === 'other' ? 'block' : 'none'; });
+  var areaIn = $('area'), areaList = $('areaList'), places = null, placeSet = null, pickedArea = '', active = -1;
+  var TAKEN = { 'tampa, fl': 1, 'buffalo, ny': 1 };
+  var SLUG_TO_PLACE = { 'orlando':'Orlando, FL', 'miami':'Miami, FL', 'fort-lauderdale':'Fort Lauderdale, FL', 'palm-beach':'West Palm Beach, FL', 'jacksonville':'Jacksonville, FL', 'sarasota':'Sarasota, FL', 'fort-myers':'Fort Myers, FL', 'daytona-beach':'Daytona Beach, FL', 'destin':'Destin, FL', 'tallahassee':'Tallahassee, FL', 'ocala':'Ocala, FL' };
+  function loadPlaces(){
+    if (!places) places = fetch('/assets/places.json').then(function(r){ return r.json(); }).then(function(list){ placeSet = {}; list.forEach(function(p){ placeSet[p.toLowerCase()] = p; }); return list; });
+    return places;
+  }
+  if (SLUG_TO_PLACE[city]) { areaIn.value = SLUG_TO_PLACE[city]; pickedArea = SLUG_TO_PLACE[city]; }
+  function closeList(){ areaList.hidden = true; areaIn.setAttribute('aria-expanded','false'); active = -1; }
+  function choose(p){ areaIn.value = p; pickedArea = p; closeList(); }
+  function renderList(q){
+    q = q.trim().toLowerCase().replace(/\s+/g,' ');
+    if (q.length < 2) { closeList(); return; }
+    loadPlaces().then(function(list){
+      var city = q.split(',')[0].trim(), st = (q.split(',')[1] || '').trim();
+      var hits = [];
+      for (var i = 0; i < list.length && hits.length < 8; i++) {
+        var p = list[i].toLowerCase(), parts = p.split(', ');
+        if (parts[0].indexOf(city) === 0 && (!st || parts[1].indexOf(st) === 0)) hits.push(list[i]);
+      }
+      areaList.innerHTML = '';
+      if (!hits.length) { areaList.innerHTML = '<li aria-disabled="true">No matching city. Check the spelling.</li>'; }
+      hits.forEach(function(h, i){
+        var li = document.createElement('li'); li.setAttribute('role','option'); li.id = 'ac-' + i; li.textContent = h + (TAKEN[h.toLowerCase()] ? ' (taken)' : '');
+        li.addEventListener('mousedown', function(e){ e.preventDefault(); choose(h); });
+        areaList.appendChild(li);
+      });
+      areaList.hidden = false; areaIn.setAttribute('aria-expanded','true'); active = -1;
+    });
+  }
+  areaIn.addEventListener('focus', loadPlaces);
+  areaIn.addEventListener('input', function(){ pickedArea = ''; renderList(areaIn.value); });
+  areaIn.addEventListener('keydown', function(e){
+    var items = areaList.querySelectorAll('li[role=option]');
+    if (areaList.hidden || !items.length) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); active = (active + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; items.forEach(function(li, i){ li.setAttribute('aria-selected', String(i === active)); }); areaIn.setAttribute('aria-activedescendant', items[active].id); }
+    else if (e.key === 'Enter' && active > -1) { e.preventDefault(); choose(items[active].textContent.replace(' (taken)','')); }
+    else if (e.key === 'Escape') closeList();
+  });
+  areaIn.addEventListener('blur', function(){
+    setTimeout(closeList, 100);
+    loadPlaces().then(function(){ var exact = placeSet[areaIn.value.trim().toLowerCase().replace(/\s+/g,' ')]; if (exact) { areaIn.value = exact; pickedArea = exact; } });
+  });
+  function areaError(){
+    if (!pickedArea) return 'Please pick your city and state from the list.';
+    if (TAKEN[pickedArea.toLowerCase()]) return pickedArea + ' is already licensed. Please choose another area.';
+    return '';
+  }
+
   document.querySelectorAll('input[name=role]').forEach(function(r){ r.addEventListener('change', function(){ $('roleOtherWrap').style.display = r.value === 'other' && r.checked ? 'block' : 'none'; }); });
 
   function loadSlots(){
@@ -259,9 +293,9 @@ label.field{display:block;font-weight:600;margin-bottom:6px}
 
   $('step1').addEventListener('submit', function(e){
     e.preventDefault();
-    var a = { capital: val('capital'), role: val('role'), exp: val('exp'), venues: val('venues'), area: areaSel.value };
-    if (!a.capital || !a.role || !a.exp || !a.venues || !a.area) { $('err1').textContent = 'Please answer all five questions.'; return; }
-    if (a.area === 'other') { var t = $('areaOther').value.trim(); if (!t) { $('err1').textContent = 'Please tell us which city or region.'; return; } a.area = 'other:' + t; }
+    var a = { capital: val('capital'), role: val('role'), exp: val('exp'), venues: val('venues'), area: pickedArea };
+    if (!a.capital || !a.role || !a.exp || !a.venues) { $('err1').textContent = 'Please answer all five questions.'; return; }
+    var ae = areaError(); if (ae) { $('err1').textContent = ae; return; }
     if (a.role === 'other') a.roleOther = $('roleOther').value.trim();
     $('err1').textContent = '';
     answers = a;

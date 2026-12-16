@@ -48,6 +48,7 @@ function doPost(e) {
   var problem = validate_(a, c, data.slot);
   if (problem) return json_({ ok: false, error: problem });
 
+  if (/^(tampa, fl|buffalo, ny)$/i.test(String(a.area).trim())) return json_({ ok: false, error: 'area_taken' });
   if (CONFIG.CAPITAL_FLOOR_FAILS.indexOf(a.capital) > -1 || CONFIG.VENUE_FAILS.indexOf(a.venues) > -1) {
     return json_({ ok: false, error: 'not_a_fit' });
   }
@@ -204,12 +205,13 @@ function flags_(a) {
   if (a.exp === 'none') f.push('no bar or event experience');
   if (a.role === 'bartender' && (a.venues === 'learn')) f.push('bartender, would need to learn venue sales');
   else if (a.venues === 'learn') f.push('would need to learn venue sales');
-  if (String(a.area).indexOf('other:') === 0) f.push('area outside the listed cities');
+  if (!/, FL$/.test(String(a.area))) f.push('area outside Florida');
   return f;
 }
 
 function areaLabel_(area) {
   area = String(area || '');
+  if (area.indexOf(',') > -1) return area;
   if (area.indexOf('other:') === 0) return 'Other: ' + area.slice(6).trim();
   return area.split('-').map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join(' ');
 }
